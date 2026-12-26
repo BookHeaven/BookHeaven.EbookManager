@@ -9,9 +9,13 @@ public class Ebook
     public string Title { get; set; } = null!;
     public string? Synopsis { get; set; }
     public string Author { get; set; } = null!;
+    public IReadOnlyList<EbookCreator> Creators { get; set; } = [];
     public string Language { get; set; } = null!;
     public string? Series { get; set; }
+    public decimal? Volume { get; set; }
     public decimal? SeriesIndex { get; set; }
+    public ReadingDirection ReadingDirection { get; set; } = ReadingDirection.LeftToRight;
+    public IReadOnlyList<string> Tags { get; set; } = [];
     public string? Publisher { get; set; }
     public string? PublishDate { get; set; }
     public IReadOnlyList<Identifier> Identifiers { get; set; } = [];

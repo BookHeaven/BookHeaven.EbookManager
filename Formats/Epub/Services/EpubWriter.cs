@@ -38,28 +38,45 @@ public class EpubWriter(IOptions<EbookManagerOptions> options) : IEbookWriter
 		metadataElement.SetAttributeValue(XNamespace.Xmlns + "opf", null);
 			
 		metadataElement.SetItem(Namespaces.Dc, "title", ebook.Title);
-		var authorItem = metadataElement.SetItem(Namespaces.Dc, "creator", ebook.Author);
 		metadataElement.SetItem(Namespaces.Dc, "description", ebook.Synopsis ?? string.Empty);
 		metadataElement.SetItem(Namespaces.Dc, "language", ebook.Language);
 		metadataElement.SetItem(Namespaces.Dc, "publisher", ebook.Publisher ?? string.Empty);
 		metadataElement.SetItem(Namespaces.Dc, "date", ebook.PublishDate ?? string.Empty);
-		//metadataElement.SetItem(Namespaces.Dc, "rights", ebook.Rights ?? string.Empty);
-		if (authorItem is not null)
+
+		var creators = ebook.Creators.Count > 0 ? ebook.Creators : [new EbookCreator { Name = ebook.Author }];
+		foreach (var existingCreator in metadataElement.Elements().Where(x => x.Name.LocalName == "creator").ToList())
 		{
-			var fileAs = ebook.Author;
-			if (ebook.Author.Contains(' '))
+			existingCreator.Remove();
+		}
+
+		XElement? primaryCreatorItem = null;
+		string? primaryCreatorName = null;
+		foreach (var creator in creators)
+		{
+			if (string.IsNullOrWhiteSpace(creator.Name)) continue;
+			var creatorItem = new XElement(Namespaces.DcNs + "creator", creator.Name);
+			metadataElement.Add(creatorItem);
+			primaryCreatorItem ??= creatorItem;
+			primaryCreatorName ??= creator.Name;
+		}
+
+		if (primaryCreatorItem is not null && primaryCreatorName is not null)
+		{
+			var fileAs = primaryCreatorName;
+			if (fileAs.Contains(' '))
 			{
-				var parts = ebook.Author.Split(' ');
+				var parts = fileAs.Split(' ');
 				fileAs = $"{parts.Last()}, {string.Join(" ", parts.Take(parts.Length - 1))}";
 			}
 
 			if (version == 3)
 			{
-				metadataElement.SetMetaItem("file-as", fileAs, version, authorItem.Attribute("id")?.Value);
+				primaryCreatorItem.SetAttributeValue("id", "creator");
+				metadataElement.SetMetaItem("file-as", fileAs, version, primaryCreatorItem.Attribute("id")?.Value);
 			}
 			else
 			{
-				authorItem.SetAttributeValue(XName.Get("file-as", Namespaces.Opf), fileAs);
+				primaryCreatorItem.SetAttributeValue(XName.Get("file-as", Namespaces.Opf), fileAs);
 			}
 		}
 

@@ -9,6 +9,8 @@ public static class FormatExtensions
     {
         Format.Epub => ".epub",
         Format.Pdf => ".pdf",
+        Format.Cbz => ".cbz",
+        Format.Cb7 => ".cb7",
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
     };
     
@@ -16,6 +18,8 @@ public static class FormatExtensions
     {
         ".epub" => Format.Epub,
         ".pdf" => Format.Pdf,
+        ".cbz" => Format.Cbz,
+        ".cb7" => Format.Cb7,
         _ => throw new ArgumentOutOfRangeException(nameof(extension), extension, null)
     };
     

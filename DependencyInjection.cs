@@ -1,5 +1,6 @@
 using BookHeaven.EbookManager.Abstractions;
 using BookHeaven.EbookManager.Enums;
+using BookHeaven.EbookManager.Formats.Comic.Services;
 using BookHeaven.EbookManager.Formats.Epub.Services;
 using BookHeaven.EbookManager.Formats.Pdf.Services;
 using BookHeaven.EbookManager.Services;
@@ -34,6 +35,8 @@ public static class DependencyInjection
         {
             services.AddKeyedTransient<IEbookReader, EpubReader>(Format.Epub);
             services.AddKeyedTransient<IEbookReader, PdfReader>(Format.Pdf);
+            services.AddKeyedTransient<IEbookReader, ComicReader>(Format.Cbz);
+            services.AddKeyedTransient<IEbookReader, ComicReader>(Format.Cb7);
         }
 
         private void AddWriters()

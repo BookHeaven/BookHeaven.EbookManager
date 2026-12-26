@@ -12,7 +12,9 @@ internal static class EbookExtensions
         ebook.Title = metadata.Titles.First(x => !string.IsNullOrEmpty(x));
         ebook.Language = metadata.Languages.FirstOrDefault(x => !string.IsNullOrEmpty(x)) ?? string.Empty;
         ebook.Identifiers = metadata.Identifiers.Select(x => new Identifier { Scheme = x.Scheme, Value = x.Value }).ToList();
-        ebook.Author = metadata.Creators?.FirstOrDefault()?.Name ?? "Unknown";
+        var creators = metadata.Creators ?? [];
+        ebook.Creators = [.. creators.Select(x => new EbookCreator { Name = x.Name, Role = x.Role })];
+        ebook.Author = creators.FirstOrDefault()?.Name ?? "Unknown";
         ebook.Publisher = metadata.Publishers?.FirstOrDefault(x => !string.IsNullOrEmpty(x));
         ebook.PublishDate = metadata.Dates?.FirstOrDefault(x => !string.IsNullOrEmpty(x));
         ebook.Synopsis = metadata.Descriptions?.FirstOrDefault(x => !string.IsNullOrEmpty(x));
