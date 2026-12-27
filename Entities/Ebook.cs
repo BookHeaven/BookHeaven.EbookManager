@@ -61,6 +61,13 @@ public class TocEntry
 {
     public string? Id { get; set; }
     public string? Title { get; set; }
+
+    /// <summary>
+    /// 1-based page index within the chapter. Only set when the chapter holds
+    /// several discrete pages (like comic pages) instead of continuous content.
+    /// </summary>
+    public int? Page { get; set; }
+
     public IReadOnlyList<TocEntry> Entries { get; set; } = [];
     
     public bool ContainsEntry(string? itemId)

@@ -1,3 +1,4 @@
+using System.Text;
 using BookHeaven.EbookManager.Abstractions;
 using BookHeaven.EbookManager.Entities;
 using BookHeaven.EbookManager.Enums;
@@ -9,8 +10,10 @@ using SharpCompress.Common;
 namespace BookHeaven.EbookManager.Formats.Comic.Services;
 
 /// <summary>
-/// Reads comic book archives (CBZ and CB7). Pages become one chapter each and are
-/// extracted to the cache folder so the reader can serve them like EPUB images.
+/// Reads comic book archives (CBZ and CB7). All pages are loaded into a single
+/// chapter so the reader can paginate them like a continuous book, and the images
+/// are extracted to the cache folder so the reader can serve them like EPUB images.
+/// The table of contents points to each page via its <see cref="TocEntry.Page"/> index.
 /// Metadata comes from the ComicInfo.xml sidecar when present.
 /// </summary>
 public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
@@ -134,8 +137,9 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
         var cacheDirectory = Path.Combine(options.Value.CachePath, cacheFolder);
         Directory.CreateDirectory(cacheDirectory);
 
+        var chapterId = Path.GetFileNameWithoutExtension(path);
         var tableOfContents = new List<TocEntry>();
-        var chapters = new List<Chapter>();
+        var chapterContent = new StringBuilder();
 
         for (var index = 0; index < pageEntries.Count; index++)
         {
@@ -152,18 +156,25 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
                 await entryStream.CopyToAsync(fileStream);
             }
 
-            var url = $"/cache/{cacheFolder}/{cachedFileName}";
-            tableOfContents.Add(new TocEntry { Id = title, Title = title });
-            chapters.Add(new Chapter
-            {
-                Identifier = title,
-                Title = title,
-                Content = $"<div class=\"comic-page\" data-page=\"{pageNumber}\" style=\"text-align:center;\">" +
-                          $"<img src=\"{url}\" class=\"zoomable\" alt=\"{title}\" style=\"max-width:100%;height:auto;\" /></div>"
-            });
+            // File names may contain characters with special meaning in URLs
+            // (like '#' or spaces), so they must be escaped to avoid broken requests.
+            var url = $"/cache/{Uri.EscapeDataString(cacheFolder)}/{Uri.EscapeDataString(cachedFileName)}";
+            // All entries point to the single chapter; the page index locates each one.
+            tableOfContents.Add(new TocEntry { Id = chapterId, Title = title, Page = pageNumber });
+            chapterContent.Append(
+                $"<div class=\"comic-page\" data-page=\"{pageNumber}\">" +
+                $"<img src=\"{url}\" class=\"zoomable\" alt=\"{title}\" loading=\"lazy\" " +
+                $"style=\"max-width:100%;max-height:100%;\" /></div>");
         }
 
-        return new Content { TableOfContents = tableOfContents, Chapters = chapters };
+        var chapter = new Chapter
+        {
+            Identifier = chapterId,
+            Title = chapterId,
+            Content = chapterContent.ToString()
+        };
+
+        return new Content { TableOfContents = tableOfContents, Chapters = [chapter] };
     }
 
     private static string SanitizeFileName(string fileName)
