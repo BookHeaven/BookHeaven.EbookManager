@@ -3,6 +3,7 @@ using BookHeaven.EbookManager.Abstractions;
 using BookHeaven.EbookManager.Entities;
 using BookHeaven.EbookManager.Enums;
 using BookHeaven.EbookManager.Formats.Comic.XML;
+using BookHeaven.EbookManager.Helpers;
 using Microsoft.Extensions.Options;
 using SharpCompress.Archives;
 using SharpCompress.Common;
@@ -22,6 +23,10 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
 
     private static readonly HashSet<string> SupportedImageExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp" };
+
+    private static readonly string SourceVersion = ReaderSourceVersion.Compute(Format.Cbz);
+
+    public string Version => SourceVersion;
 
     public Task<Ebook> ReadMetadataAsync(string path) => ReadAsync(path, metadataOnly: true);
 

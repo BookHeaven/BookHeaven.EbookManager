@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using BookHeaven.EbookManager.Abstractions;
 using BookHeaven.EbookManager.Entities;
+using BookHeaven.EbookManager.Enums;
 using BookHeaven.EbookManager.Extensions;
 using BookHeaven.EbookManager.Formats.Epub.XML;
 using BookHeaven.EbookManager.Helpers;
@@ -17,6 +18,10 @@ using Microsoft.Extensions.Options;
 namespace BookHeaven.EbookManager.Formats.Epub.Services;
 public partial class EpubReader(IOptions<EbookManagerOptions> options) : IEbookReader
 {
+	private static readonly string SourceVersion = ReaderSourceVersion.Compute(Format.Epub);
+
+	public string Version => SourceVersion;
+
 	private ZipArchive? _zipArchive;
 	private SemaphoreSlim? _zipLock;
 

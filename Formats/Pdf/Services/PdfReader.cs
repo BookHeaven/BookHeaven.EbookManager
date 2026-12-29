@@ -3,6 +3,7 @@ using BookHeaven.EbookManager.Entities;
 using BookHeaven.EbookManager.Enums;
 using BookHeaven.EbookManager.Formats.Pdf.Converters;
 using BookHeaven.EbookManager.Formats.Pdf.Entities;
+using BookHeaven.EbookManager.Helpers;
 using iText.Kernel.Pdf;
 using iText.Kernel.Pdf.Canvas.Parser;
 using iText.Kernel.Pdf.Canvas.Parser.Data;
@@ -13,7 +14,10 @@ namespace BookHeaven.EbookManager.Formats.Pdf.Services;
 
 public class PdfReader(IOptions<EbookManagerOptions> options) : IEbookReader
 {
-    
+    private static readonly string SourceVersion = ReaderSourceVersion.Compute(Format.Pdf);
+
+    public string Version => SourceVersion;
+
     public Task<Ebook> ReadMetadataAsync(string path) => Task.Run(() =>
     {
         using var pdfDocument = new PdfDocument(new iText.Kernel.Pdf.PdfReader(path));
