@@ -19,7 +19,8 @@ namespace BookHeaven.EbookManager.Formats.Comic.Services;
 /// </summary>
 public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
 {
-    private const string ComicInfoFileName = "ComicInfo.xml";
+    internal const string ComicInfoFileName = "ComicInfo.xml";
+    internal const string UnknownAuthor = "Unknown";
 
     private static readonly HashSet<string> SupportedImageExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp" };
@@ -38,9 +39,11 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
 
         using var archive = ArchiveFactory.OpenArchive(path);
         var pageEntries = GetPageEntries(archive);
-        var comicInfo = LoadComicInfo(archive);
+        var comicInfoEntry = FindComicInfo(archive);
+        var comicInfo = LoadComicInfo(comicInfoEntry);
 
         var ebook = BuildMetadata(path, format, pageEntries.Count, comicInfo);
+        ebook.IsMissingMetadataFile = comicInfoEntry is null;
         ebook.Cover = await ReadEntryBytesAsync(pageEntries.FirstOrDefault());
 
         if (!metadataOnly)
@@ -71,11 +74,12 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
                && !entryKey.Contains("__MACOSX/", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static ComicInfo? LoadComicInfo(IArchive archive)
+    internal static IArchiveEntry? FindComicInfo(IArchive archive) =>
+        archive.Entries.FirstOrDefault(e => !e.IsDirectory && IsComicInfoPath(e.Key, rootOnly: true))
+        ?? archive.Entries.FirstOrDefault(e => !e.IsDirectory && IsComicInfoPath(e.Key, rootOnly: false));
+
+    private static ComicInfo? LoadComicInfo(IArchiveEntry? entry)
     {
-        var entry = archive.Entries.FirstOrDefault(e => !e.IsDirectory &&
-                                                         IsComicInfoPath(e.Key, rootOnly: true))
-                    ?? archive.Entries.FirstOrDefault(e => !e.IsDirectory && IsComicInfoPath(e.Key, rootOnly: false));
         if (entry is null) return null;
 
         using var stream = entry.OpenEntryStream();
@@ -111,7 +115,7 @@ public class ComicReader(IOptions<EbookManagerOptions> options) : IEbookReader
     private static string ResolvePrimaryAuthor(ComicInfo? comicInfo)
     {
         var creators = comicInfo?.Creators;
-        if (creators is null or { Count: 0 }) return "Unknown";
+        if (creators is null or { Count: 0 }) return UnknownAuthor;
 
         var writer = creators.FirstOrDefault(creator => creator.Role == "Writer");
         return (writer ?? creators[0]).Name;

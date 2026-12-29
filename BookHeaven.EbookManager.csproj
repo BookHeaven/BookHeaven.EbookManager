@@ -25,7 +25,8 @@
     <!-- Sources that shape each reader's output, hashed by ReaderSourceVersion to invalidate caches. -->
     <ItemGroup>
         <EmbeddedResource Include="Entities\Ebook.cs" LogicalName="ReaderSources/Shared/%(Filename).cs" />
-        <EmbeddedResource Include="Formats\Comic\**\*.cs" LogicalName="ReaderSources/Cbz/%(Filename).cs" />
+        <EmbeddedResource Include="Formats\Comic\**\*.cs"
+                          Exclude="Formats\Comic\Services\ComicWriter.cs" LogicalName="ReaderSources/Cbz/%(Filename).cs" />
         <EmbeddedResource Include="Formats\Epub\**\*.cs;Helpers\DropCapHelper.cs;Helpers\HtmlHelpers.cs;Extensions\*.cs"
                           Exclude="Formats\Epub\Services\EpubWriter.cs" LogicalName="ReaderSources/Epub/%(Filename).cs" />
         <EmbeddedResource Include="Formats\Pdf\**\*.cs"

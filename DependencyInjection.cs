@@ -43,6 +43,8 @@ public static class DependencyInjection
         {
             services.AddKeyedTransient<IEbookWriter, EpubWriter>(Format.Epub);
             services.AddKeyedTransient<IEbookWriter, PdfWriter>(Format.Pdf);
+            services.AddKeyedTransient<IEbookWriter, ComicWriter>(Format.Cbz);
+            services.AddKeyedTransient<IEbookWriter, ComicWriter>(Format.Cb7);
         }
     }
 }

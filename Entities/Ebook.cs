@@ -22,6 +22,8 @@ public class Ebook
     public byte[]? Cover { get; set; }
     public Content Content { get; set; } = new();
     public int Pages { get; set; }
+    /// <summary>The format keeps its metadata in a separate file and the book doesn't have one.</summary>
+    public bool IsMissingMetadataFile { get; set; }
 }
 
 public class Identifier
