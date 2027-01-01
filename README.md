@@ -115,7 +115,7 @@ Not all properties can be handled the same way, so there are a few possible repl
     </thead>
     <tbody>
         <tr>
-            <td>Epub</td>
+            <td>EPUB</td>
             <td>✔️</td>
             <td>✔️</td>
             <td>✔️</td>
@@ -124,14 +124,22 @@ Not all properties can be handled the same way, so there are a few possible repl
             <td>✔️</td>
         </tr>
         <tr>
-            <td>Pdf (check notes below)</td>
+            <td>PDF</td>
+            <td>✔️</td>
+            <td>✔️</td>
+            <td>✔️</td>
+            <td>✔️</td>
+            <td>Limited</td>
+            <td>Limited</td>
+        </tr>
+        <tr>
+            <td>CBZ/CB7</td>
             <td>✔️</td>
             <td>✔️</td>
             <td>✔️</td>
             <td>✔️</td>
             <td>✔️</td>
             <td>❌</td>
-        </tr>
     </tbody>
 </table>
 
