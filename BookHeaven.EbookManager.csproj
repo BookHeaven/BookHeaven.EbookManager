@@ -19,7 +19,7 @@
         <PackageReference Include="itext" Version="9.8.2" />
         <PackageReference Include="itext.bouncy-castle-adapter" Version="9.8.2" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-        <PackageReference Include="SharpCompress" Version="0.50.12" />
+        <PackageReference Include="SharpCompress" Version="0.51.0" />
     </ItemGroup>
 
     <!-- Sources that shape each reader's output, hashed by ReaderSourceVersion to invalidate caches. -->
